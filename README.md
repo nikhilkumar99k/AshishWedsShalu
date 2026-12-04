@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Shalu & Ashish · Wedding Invitation
 
-## Getting Started
+A royal Indian digital wedding invitation built with **Next.js 15.5 (App Router) · React 19 · TypeScript · Tailwind CSS · Framer Motion · Lucide**.
 
-First, run the development server:
+All wedding details come from the printed card (`public/invitation-card.webp`) and live in one file:
+**`src/lib/wedding.ts`** — edit names, dates, venues and event timings there.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # http://localhost:3000
+npm run build && npm start   # production
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The public URL (used for WhatsApp link previews and calendar data) is picked up automatically on Vercel.
+For a custom domain, set it explicitly:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+# .env.local (or the Vercel project's Environment Variables)
+NEXT_PUBLIC_SITE_URL=https://your-domain.com
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deploy
 
-## Learn More
+Hosted on **Vercel**: every push to `main` deploys automatically. To set it up once, import this repository at
+[vercel.com/new](https://vercel.com/new); the defaults (Next.js, `npm run build`) need no changes.
 
-To learn more about Next.js, take a look at the following resources:
+## Change the content
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| What | Where |
+| --- | --- |
+| Names, dates, timings, venues, family, phone numbers | `src/lib/wedding.ts` |
+| Background music | `public/audio/wedding-theme.mp3` (currently "Aaj Sajeya"). Replace the file to change the song. If it is missing, a generated tanpura melody plays instead. |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Artwork
 
-## Deploy on Vercel
+All decorations live in `public/art/` as transparent WebP files and are used through `src/components/Art.tsx`.
+The original JPEGs live in a local `design-assets/` folder, which is not committed (the site only needs the WebP copies).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+To add or replace a decoration: put the JPEG (on a plain cream background) in `design-assets/`, remove the background
+and convert it to WebP in `public/art/`, then add its name and size to the `art` map in `Art.tsx`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The opening palace gate is built from `design-assets/new/royal_palace_arched_gate_doors.jpeg`, split into
+`gate_frame.webp` (doorway cut out), `gate_door_left.webp` and `gate_door_right.webp`.
+
+## Structure
+
+```
+src/
+  app/            layout (fonts, SEO, JSON-LD), page
+  components/     Envelope (loader + palace-gate opening), MusicProvider, Navbar, Petals,
+                  FloatingControls, AddToCalendar, Art (artwork, dividers, corners), Ornaments (SVG motifs), ui
+    sections/     Hero, Countdown, Story, Events, Family, Venue, Footer
+  lib/            wedding (all content), calendar (Google + .ics), share
+```
