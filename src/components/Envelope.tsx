@@ -20,9 +20,9 @@ import { Mandala } from "./Ornaments";
 type Stage = "loading" | "closed" | "opening" | "done";
 const EASE = [0.65, 0, 0.35, 1] as const;
 /** the doors open by themselves after this long on screen */
-const AUTO_OPEN_MS = 15000;
+const AUTO_OPEN_MS = 10000;
 /** after the doors open, wait this long for the guest to scroll before nudging */
-const NUDGE_AFTER_MS = 2500;
+const NUDGE_AFTER_MS = 5000;
 
 /** Scroll the page from → to with an ease, frame by frame; stops early (false) if `cancelled()` turns true. */
 function glide(from: number, to: number, ms: number, cancelled: () => boolean) {
@@ -95,7 +95,7 @@ export default function Envelope() {
   const openRef = useRef(open);
   openRef.current = open;
 
-  // waiting guests: open the doors by themselves after 15 s on screen (time in a background tab doesn't count)
+  // waiting guests: open the doors by themselves after 10 s on screen (time in a background tab doesn't count)
   useEffect(() => {
     if (stage !== "closed") return;
     let shown = 0;
