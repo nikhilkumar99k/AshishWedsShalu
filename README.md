@@ -2,7 +2,7 @@
 
 A royal Indian digital wedding invitation built with **Next.js 15.5 (App Router) · React 19 · TypeScript · Tailwind CSS · Framer Motion · Lucide**.
 
-All wedding details come from the printed card (`public/invitation-card.webp`) and live in one file:
+All wedding details live in one file:
 **`src/lib/wedding.ts`** — edit names, dates, venues and event timings there.
 
 ## Run it
@@ -25,6 +25,8 @@ NEXT_PUBLIC_SITE_URL=https://your-domain.com
 
 Hosted on **Vercel**: every push to `main` deploys automatically. To set it up once, import this repository at
 [vercel.com/new](https://vercel.com/new); the defaults (Next.js, `npm run build`) need no changes.
+
+The WhatsApp / social link preview is `public/og-image.jpg` (1200×630).
 
 ## Change the content
 

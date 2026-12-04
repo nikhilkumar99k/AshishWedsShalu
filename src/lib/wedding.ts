@@ -1,7 +1,7 @@
 /**
  * Single source of truth for every wedding detail.
- * All names, dates, venues and family members are taken verbatim from the
- * printed invitation card (public/invitation-card.webp).
+ * Names, dates, venues and family members follow the printed invitation card,
+ * with the family's later corrections.
  */
 
 /** Public address of the site: set NEXT_PUBLIC_SITE_URL for a custom domain; on Vercel it falls back to the project's production URL. */
