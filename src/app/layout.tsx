@@ -15,7 +15,7 @@ const deva = Tiro_Devanagari_Hindi({ subsets: ["devanagari", "latin"], weight: "
 
 const title = "Shalu & Ashish · Wedding Invitation · 27 February 2027";
 const description =
-  "With the blessings of our elders, you are cordially invited to the wedding celebrations of Shalu & Ashish — Sangeet, Haldi & Mehendi, Ring Ceremony and Shubh Vivah, 25–27 February 2027, Delhi.";
+  "With the blessings of our elders, you are cordially invited to the wedding celebrations of Shalu & Ashish — Haldi & Mehendi, Ring Ceremony & Sangeet, and Shubh Vivah, 25–27 February 2027, Delhi.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
