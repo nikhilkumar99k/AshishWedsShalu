@@ -21,7 +21,8 @@ export const useMusic = () => {
   return c;
 };
 
-type Engine = { play: () => void; pause: () => void };
+/** play() may return a promise that rejects when the browser blocks sound (no tap yet). */
+type Engine = { play: () => Promise<void> | void; pause: () => void };
 
 function createSynth(): Engine {
   const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -157,8 +158,9 @@ function createFileEngine(audio: HTMLAudioElement): Engine {
   return {
     play() {
       audio.volume = 0;
-      void audio.play().catch(() => {});
+      const p = audio.play();
       ramp(TARGET);
+      return p;
     },
     pause() {
       ramp(0, () => audio.pause());
@@ -171,6 +173,8 @@ export function MusicProvider({ children }: { children: ReactNode }) {
   const fileAvailable = useRef<boolean | null>(null);
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
+  const unlockArmed = useRef(false);
+  const startRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     fetch(TRACK, { method: "HEAD" })
@@ -190,15 +194,35 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     return engine.current;
   }, []);
 
+  /** Sound was blocked (e.g. the gate opened by itself): start on the guest's first tap anywhere instead. */
+  const armUnlock = useCallback(() => {
+    if (unlockArmed.current) return;
+    unlockArmed.current = true;
+    const events = ["pointerup", "touchend", "keydown"] as const;
+    const onGesture = (e: Event) => {
+      events.forEach((t) => window.removeEventListener(t, onGesture, true));
+      unlockArmed.current = false;
+      // the music button handles its own tap (otherwise it would start and stop in one go)
+      if ((e.target as Element | null)?.closest?.("[data-music-toggle]")) return;
+      startRef.current();
+    };
+    events.forEach((t) => window.addEventListener(t, onGesture, true));
+  }, []);
+
   const start = useCallback(() => {
     try {
-      ensure().play();
+      const p = ensure().play();
       setPlaying(true);
       setStarted(true);
+      Promise.resolve(p).catch(() => {
+        setPlaying(false);
+        armUnlock();
+      });
     } catch {
       /* audio unsupported — fail silently */
     }
-  }, [ensure]);
+  }, [ensure, armUnlock]);
+  startRef.current = start;
 
   const toggle = useCallback(() => {
     if (playing) {
@@ -212,7 +236,7 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     const onVis = () => {
       if (!engine.current || !playing) return;
       if (document.hidden) engine.current.pause();
-      else engine.current.play();
+      else void Promise.resolve(engine.current.play()).catch(() => {});
     };
     document.addEventListener("visibilitychange", onVis);
     return () => document.removeEventListener("visibilitychange", onVis);

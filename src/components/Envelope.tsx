@@ -19,6 +19,26 @@ import { Mandala } from "./Ornaments";
 
 type Stage = "loading" | "closed" | "opening" | "done";
 const EASE = [0.65, 0, 0.35, 1] as const;
+/** the doors open by themselves after this long on screen */
+const AUTO_OPEN_MS = 15000;
+/** after the doors open, wait this long for the guest to scroll before nudging */
+const NUDGE_AFTER_MS = 2500;
+
+/** Scroll the page from → to with an ease, frame by frame; stops early (false) if `cancelled()` turns true. */
+function glide(from: number, to: number, ms: number, cancelled: () => boolean) {
+  return new Promise<boolean>((resolve) => {
+    const t0 = performance.now();
+    const step = (now: number) => {
+      if (cancelled()) return resolve(false);
+      const p = Math.min(1, (now - t0) / ms);
+      const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      window.scrollTo(0, Math.round(from + (to - from) * e));
+      if (p < 1) requestAnimationFrame(step);
+      else resolve(true);
+    };
+    requestAnimationFrame(step);
+  });
+}
 const DOOR = { left: "20.09%", top: "25%", width: "29.91%", height: "69.56%" };
 
 export default function Envelope() {
@@ -28,6 +48,9 @@ export default function Envelope() {
   const { start, playing, toggle } = useMusic();
   const music = useRef({ playing, toggle });
   music.current = { playing, toggle };
+  // set once the doors have been opened in this visit (by a tap or by the timer)
+  const opened = useRef(false);
+  const nudged = useRef(false);
 
   // "Seal & Replay Invitation" from the end of the page
   useEffect(() => {
@@ -60,13 +83,65 @@ export default function Envelope() {
 
   const open = () => {
     if (stage !== "closed") return;
-    start();
+    opened.current = true;
+    start(); // if the browser blocks sound (doors opened by the timer), it starts on the guest's first tap
     setStage("opening");
     window.scrollTo({ top: 0 });
     // as the doors part, flowers shower down to welcome the guest
     setTimeout(() => celebrate({ mode: "shower" }), 700);
     setTimeout(() => setStage("done"), 3200);
   };
+
+  const openRef = useRef(open);
+  openRef.current = open;
+
+  // waiting guests: open the doors by themselves after 15 s on screen (time in a background tab doesn't count)
+  useEffect(() => {
+    if (stage !== "closed") return;
+    let shown = 0;
+    let last = performance.now();
+    const id = window.setInterval(() => {
+      const now = performance.now();
+      if (!document.hidden) shown += now - last;
+      last = now;
+      if (shown >= AUTO_OPEN_MS) {
+        clearInterval(id);
+        openRef.current();
+      }
+    }, 250);
+    return () => clearInterval(id);
+  }, [stage, round]);
+
+  // once inside, if the guest doesn't scroll, glide down a little and back so they see the page continues
+  useEffect(() => {
+    if (stage !== "done" || !opened.current || nudged.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let touched = false;
+    const events = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+    const onInput = () => (touched = true);
+    events.forEach((t) => window.addEventListener(t, onInput, { passive: true, capture: true }));
+    const done = () => events.forEach((t) => window.removeEventListener(t, onInput, true));
+    const cancelled = () => touched;
+
+    const timer = window.setTimeout(async () => {
+      if (touched || window.scrollY > 8) return done();
+      nudged.current = true;
+      const root = document.documentElement;
+      const prev = root.style.scrollBehavior;
+      root.style.scrollBehavior = "auto"; // we animate frame by frame ourselves
+      const by = Math.round(Math.min(170, Math.max(110, window.innerHeight * 0.2)));
+      if (await glide(0, by, 750, cancelled)) {
+        await new Promise((r) => setTimeout(r, 450));
+        if (!touched) await glide(window.scrollY, 0, 700, cancelled);
+      }
+      root.style.scrollBehavior = prev;
+      done();
+    }, NUDGE_AFTER_MS);
+    return () => {
+      clearTimeout(timer);
+      done();
+    };
+  }, [stage]);
 
   const opening = stage === "opening";
 

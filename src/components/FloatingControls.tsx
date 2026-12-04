@@ -42,6 +42,7 @@ export default function FloatingControls() {
       <button
         type="button"
         onClick={toggle}
+        data-music-toggle
         aria-label={playing ? "Mute background music" : "Play background music"}
         aria-pressed={playing}
         className={`${base} left-4 border border-gold/60 bg-ivory/95 text-maroon backdrop-blur hover:border-maroon sm:left-5`}
