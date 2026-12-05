@@ -1,11 +1,20 @@
 import type { Metadata, Viewport } from "next";
 import { Amita, EB_Garamond, Jost, Parisienne, Tiro_Devanagari_Hindi } from "next/font/google";
+import localFont from "next/font/local";
 import { SITE_URL } from "@/lib/wedding";
 import "./globals.css";
 
 const serif = EB_Garamond({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
 // Curvy, light calligraphy for names & headings
 const script = Parisienne({ subsets: ["latin"], weight: "400", variable: "--font-script", display: "swap" });
+// Parisienne's capital S reads like a loop, so only the letter "S" comes from Great Vibes (clear, still calligraphic)
+const scriptS = localFont({
+  src: "./fonts/GreatVibes-latin.woff2",
+  variable: "--font-script-s",
+  display: "swap",
+  adjustFontFallback: false, // no fallback face: it would cover every letter and hide Parisienne
+  declarations: [{ prop: "unicode-range", value: "U+0053" }],
+});
 // Clean modern sans for small labels & buttons
 // variable font (covers 300–500): Google serves plain .woff2 files for it, which the build needs
 const display = Jost({ subsets: ["latin"], variable: "--font-display", display: "swap" });
@@ -53,7 +62,7 @@ const jsonLd = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${serif.variable} ${script.variable} ${display.variable} ${deva.variable} ${scriptHi.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${serif.variable} ${script.variable} ${scriptS.variable} ${display.variable} ${deva.variable} ${scriptHi.variable}`}>
       <head>
         {/* restore the visitor's language before first paint (default: English) */}
         <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('lang')==='hi')document.documentElement.lang='hi'}catch(e){}" }} />

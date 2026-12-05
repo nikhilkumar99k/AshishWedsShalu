@@ -19,7 +19,7 @@ export default {
       },
       fontFamily: {
         serif: ["var(--font-serif)", "var(--font-deva)", "Georgia", "serif"],
-        script: ["var(--font-script)", "var(--font-script-hi)", "cursive"],
+        script: ["var(--font-script-s)", "var(--font-script)", "var(--font-script-hi)", "cursive"],
         display: ["var(--font-display)", "var(--font-deva)", "serif"],
         deva: ["var(--font-deva)", "serif"],
       },

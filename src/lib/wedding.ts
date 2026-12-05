@@ -34,8 +34,8 @@ export const invocation = {
 };
 
 export const family = {
-  grandparents: "Late Smt. Fulmati Devi & Late Shri Rajendra Prasad",
-  grandparentsHi: "स्व. श्रीमती फूलमती देवी एवं स्व. श्री राजेंद्र प्रसाद",
+  grandparents: "Late Smt. Fulmani Devi & Late Shri Rajendra Prasad",
+  grandparentsHi: "स्व. श्रीमती फूलमनी देवी एवं स्व. श्री राजेंद्र प्रसाद",
   bride: {
     name: "Shalu",
     relation: "Daughter of",
@@ -190,9 +190,9 @@ export const events: WeddingEvent[] = [
     rituals: ["Ring Exchange", "Sangeet"],
     description:
       "Rings are exchanged before both families — then the dance floor opens! Bring your best moves for an evening of sangeet and dance performances.",
-    time: "7:30 PM onwards",
-    timeHi: "शाम 7:30 बजे से",
-    start: "19:30",
+    time: "4:30 PM onwards",
+    timeHi: "शाम 4:30 बजे से",
+    start: "16:30",
     dateLabelHi: "26 फ़रवरी 2027",
     dayHi: "शुक्रवार",
     descriptionHi: "दोनों परिवारों के सामने अंगूठियों का आदान-प्रदान — और फिर डांस फ़्लोर तैयार! संगीत और डांस परफ़ॉर्मेंस की शाम के लिए अपने सबसे अच्छे मूव्स लेकर आइए।",
